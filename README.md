@@ -199,3 +199,7 @@ The paper reports 4–6 flow layers as the practical sweet spot — see Appendix
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+*Code formatting and this README were generated with [Claude](https://claude.ai).*
