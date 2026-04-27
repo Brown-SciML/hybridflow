@@ -51,23 +51,23 @@ class TestNormalizingFlow:
     def test_get_latent_shape(self, synthetic_data):
         X, _ = synthetic_data
         nf = ConditionalNormalizingFlow(input_size=4, num_transforms=2, hidden_features=8)
-        X_t = torch.tensor(X)
+        X_t = torch.tensor(X).to(nf.device)
         z = nf.get_latent(X_t)
         assert z.shape == (200, 1)
 
     def test_aleatoric_shape(self, synthetic_data):
         X, _ = synthetic_data
         nf = ConditionalNormalizingFlow(input_size=4, num_transforms=2, hidden_features=8)
-        X_t = torch.tensor(X)
+        X_t = torch.tensor(X).to(nf.device)
         std = nf.aleatoric_uncertainty(X_t, n_samples=10)
         assert std.shape == (200,)
         assert (std >= 0).all()
 
     def test_fit_reduces_loss(self, synthetic_data):
         X, y = synthetic_data
-        X_t = torch.tensor(X)
-        y_t = torch.tensor(y).unsqueeze(1)
         nf = ConditionalNormalizingFlow(input_size=4, num_transforms=2, hidden_features=8)
+        X_t = torch.tensor(X).to(nf.device)
+        y_t = torch.tensor(y).unsqueeze(1).to(nf.device)
 
         # Measure NLL before training
         with torch.no_grad():
@@ -89,7 +89,7 @@ class TestMCDropoutMLP:
     def test_predict_with_uncertainty_shape(self, synthetic_data):
         X, y = synthetic_data
         mlp = MCDropoutMLP(input_size=5, hidden_size=16, n_mc_samples=5)
-        X_t = torch.tensor(np.hstack([X, np.ones((200, 1), dtype=np.float32)]))
+        X_t = torch.tensor(np.hstack([X, np.ones((200, 1), dtype=np.float32)])).to(mlp.device)
         mean, std = mlp.predict_with_uncertainty(X_t)
         assert mean.shape == (200, 1)
         assert std.shape == (200, 1)
@@ -140,11 +140,13 @@ class TestHybridFlow:
         X, y = synthetic_data
         tiny_model.fit(X[:160], y[:160], flow_epochs=3, predictor_epochs=3,
                        verbose=False)
+        torch.manual_seed(0)
         pred_before, _ = tiny_model.predict(X[160:])
 
         path = str(tmp_path / "model.pt")
         tiny_model.save(path)
         loaded = HybridFlow.load(path)
+        torch.manual_seed(0)
         pred_after, _ = loaded.predict(X[160:])
 
         np.testing.assert_allclose(pred_before, pred_after, atol=1e-5)

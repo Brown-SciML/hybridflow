@@ -26,8 +26,8 @@ HybridFlow combines:
 
 ```
                 ┌──────────────────────────────────┐
-                │  Conditional Normalizing Flow     │
-   x ──────────►│    learns p(y | x)  →  z          ├──► aleatoric uncertainty
+                │  Conditional Normalizing Flow    │
+   x ──────────►│    learns p(y | x)  →  z         ├──► aleatoric uncertainty
                 └──────────────────┬───────────────┘    Var[ỹ], ỹ ~ p(y|x)
                                    │ z
    x ──────┐                       │
@@ -201,5 +201,9 @@ The paper reports 4–6 flow layers as the practical sweet spot — see Appendix
 MIT — see [LICENSE](LICENSE).
 
 ---
+
+## Note
+
+This implementation is intended to demonstrate the HybridFlow architecture in isolation. It is not an exact reproduction of the paper's experiments — the original was built within the Ganj et al. predictor framework, which added considerable complexity from a code perspective. This repository provides a simpler, standalone view of the core architecture.
 
 *Code formatting and this README were generated with [Claude](https://claude.ai).*
